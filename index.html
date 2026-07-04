@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEMBA 量化交易课程作业</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+}
+.container {
+  background: #fff; border-radius: 20px; padding: 50px 40px;
+  max-width: 720px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+h1 { font-size: 28px; color: #1a1a1a; margin-bottom: 8px; }
+.subtitle { font-size: 14px; color: #888; margin-bottom: 36px; }
+.cards { display: grid; gap: 20px; }
+.card {
+  display: flex; align-items: center; gap: 20px; padding: 24px;
+  border: 2px solid #f0f0f0; border-radius: 14px; text-decoration: none;
+  color: #333; transition: all 0.3s ease;
+}
+.card:hover { border-color: #667eea; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(102,126,234,0.2); }
+.card-icon { font-size: 36px; flex-shrink: 0; }
+.card-body h3 { font-size: 17px; margin-bottom: 4px; }
+.card-body p { font-size: 13px; color: #888; }
+.footer { margin-top: 32px; text-align: center; font-size: 12px; color: #aaa; }
+.badge { display: inline-block; background: #eef; color: #667eea; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>GEMBA 量化交易课程作业</h1>
+  <p class="subtitle">中际旭创（300308.SZ）前复权日线数据 · 技术指标分析</p>
+  <div class="cards">
+    <a class="card" href="html/300308.SZ_visualization.html">
+      <span class="card-icon">📈</span>
+      <div class="card-body">
+        <h3>Week1 — 收盘价可视化 <span class="badge">ECharts</span></h3>
+        <p>Tushare 获取前复权数据，收盘价折线图 + 数据摘要</p>
+      </div>
+    </a>
+    <a class="card" href="html/Week2_Technical_Indicators.html">
+      <span class="card-icon">📊</span>
+      <div class="card-body">
+        <h3>Week2 — 技术指标分析工具 <span class="badge">交互式</span></h3>
+        <p>RSI / MACD / 布林带 三大指标，参数可调，即时重绘</p>
+      </div>
+    </a>
+  </div>
+  <p class="footer">GitHub: zhangsail0406/GEMBA_Quant</p>
+</div>
+</body>
+</html>

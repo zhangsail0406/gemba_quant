@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技术指标分析工具 — 中际旭创(300308.SZ) | Week2 界面原型</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --red: #E83E3E;
+            --green: #2EA837;
+            --blue: #1976D2;
+            --amber: #FFB300;
+            --purple: #8E24AA;
+            --orange: #FF9800;
+            --bg: #F5F7FA;
+            --card: #FFFFFF;
+            --text: #333333;
+            --text-sub: #888888;
+            --border: #E0E0E0;
+            --tab-active: #1976D2;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ===== 顶部导航 ===== */
+        .header {
+            background: var(--card);
+            box-shadow: var(--shadow);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .header h1 .stock-code {
+            color: var(--blue);
+            font-weight: 400;
+            font-size: 16px;
+            margin-left: 8px;
+        }
+        .file-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+        .file-btn {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+        .file-btn:hover { opacity: 0.85; }
+        .file-info {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+        .file-info .count {
+            color: var(--blue);
+            font-weight: 600;
+        }
+
+        /* ===== Tab 栏 ===== */
+        .tab-bar {
+            background: var(--card);
+            display: flex;
+            gap: 0;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .tab {
+            padding: 12px 28px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-sub);
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .tab:hover { color: var(--text); }
+        .tab.active {
+            color: var(--tab-active);
+            border-bottom-color: var(--tab-active);
+            font-weight: 600;
+        }
+        .tab .tab-badge {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-left: 4px;
+        }
+
+        /* ===== 主体布局 ===== */
+        .main {
+            display: flex;
+            gap: 16px;
+            padding: 16px 24px;
+            min-height: calc(100vh - 180px);
+        }
+
+        /* ===== 左侧参数面板 ===== */
+        .param-panel {
+            width: 280px;
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            flex-shrink: 0;
+        }
+        .param-panel h3 {
+            font-size: 15px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .param-panel .param-desc {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .param-group {
+            margin-bottom: 20px;
+        }
+        .param-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        .param-group label .value {
+            font-weight: 700;
+            color: var(--blue);
+            font-size: 15px;
+        }
+        .param-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #E0E0E0;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+        .param-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--blue);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .param-group input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: var(--blue);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .param-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+        }
+        .btn-primary:hover { opacity: 0.85; }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: var(--text);
+        }
+        .btn-secondary:hover { background: #e0e0e0; }
+
+        .spec-note {
+            margin-top: 20px;
+            padding: 12px;
+            background: #FFF8E1;
+            border-radius: 8px;
+            border-left: 3px solid var(--amber);
+        }
+        .spec-note .spec-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--amber);
+            margin-bottom: 6px;
+        }
+        .spec-note .spec-item {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.6;
+        }
+        .spec-note .spec-item code {
+            background: rgba(0,0,0,0.06);
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* ===== 右侧图表区域 ===== */
+        .chart-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chart-card {
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 16px;
+        }
+        .chart-card .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-card .chart-title .badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 400;
+        }
+        .chart-main { flex: 1.5; }
+        .chart-sub { flex: 1; }
+        .chart-container {
+            width: 100%;
+        }
+
+        /* ===== 底部说明栏 ===== */
+        .footer-bar {
+            background: var(--card);
+            padding: 12px 24px;
+            display: flex;
+            gap: 24px;
+            font-size: 12px;
+            color: var(--text-sub);
+            border-top: 1px solid var(--border);
+        }
+        .footer-bar span { display: flex; align-items: center; gap: 4px; }
+
+        /* ===== 指标面板切换 ===== */
+        .indicator-content { display: none; }
+        .indicator-content.active { display: flex; }
+    </style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<div class="header">
+    <h1>📊 技术指标分析工具 <span class="stock-code">中际旭创 300308.SZ</span></h1>
+    <div class="file-area">
+        <button class="file-btn">📂 选择CSV文件</button>
+        <div class="file-info">数据: <span id="fileName">300308.SZ_qfq_daily_20250630_20260630.csv</span> | <span class="count" id="dataCount">243</span> 条记录</div>
+    </div>
+</div>
+
+<!-- ===== Tab 栏 ===== -->
+<div class="tab-bar">
+    <div class="tab active" data-tab="rsi">RSI <span class="tab-badge">相对强弱</span></div>
+    <div class="tab" data-tab="macd">MACD <span class="tab-badge">异同移动平均</span></div>
+    <div class="tab" data-tab="boll">BOLL <span class="tab-badge">布林带</span></div>
+</div>
+
+<!-- ===== 主体 ===== -->
+<div class="main">
+
+    <!-- ===== RSI 面板 ===== -->
+    <div class="indicator-content active" id="content-rsi" style="display:flex; width:100%; gap:16px;">
+        <div class="param-panel">
+            <h3>🎛️ RSI 参数</h3>
+            <p class="param-desc">相对强弱指数。Wilder 平滑法，alpha=1/N。</p>
+            <div class="param-group">
+                <label>RSI 周期 N <span class="value" id="rsiNVal">14</span></label>
+                <input type="range" id="rsiN" min="2" max="50" value="14" step="1">
+            </div>
+            <div class="param-group">
+                <label>超买线 <span class="value" id="rsiOverboughtVal">70</span></label>
+                <input type="range" id="rsiOverbought" min="50" max="95" value="70" step="1">
+            </div>
+            <div class="param-group">
+                <label>超卖线 <span class="value" id="rsiOversoldVal">30</span></label>
+                <input type="range" id="rsiOversold" min="5" max="50" value="30" step="1">
+            </div>
+            <div class="param-actions">
+                <button class="btn btn-primary" onclick="recalculate('rsi')">重新计算</button>
+                <button class="btn btn-secondary" onclick="resetParams('rsi')">恢复默认</button>
+            </div>
+            <div class="spec-note">
+                <div class="spec-title">📐 课程 SPEC 要点</div>
+                <div class="spec-item">• Wilder 平滑: <code>ewm(alpha=1/N)</code></div>
+                <div class="spec-item">• 预热期保留 NaN，不填 0</div>
+                <div class="spec-item">• 除零保护: avgLoss=0 → RSI=100</div>
+            </div>
+        </div>
+        <div class="chart-area">
+            <div class="chart-card chart-main">
+                <div class="chart-title">收盘价走势（前复权）</div>
+                <div id="rsiPriceChart" class="chart-container" style="height:220px;"></div>
+            </div>
+            <div class="chart-card chart-sub">
+                <div class="chart-title">RSI 指标 <span class="badge" style="background:rgba(25,118,210,0.1); color:var(--blue);">Wilder α=1/N</span></div>
+                <div id="rsiChart" class="chart-container" style="height:240px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MACD 面板 ===== -->
+    <div class="indicator-content" id="content-macd" style="display:none; width:100%; gap:16px;">
+        <div class="param-panel">
+            <h3>🎛️ MACD 参数</h3>
+            <p class="param-desc">指数平滑异同移动平均线。柱状图不乘2。</p>
+            <div class="param-group">
+                <label>快线周期 <span class="value" id="macdFastVal">12</span></label>
+                <input type="range" id="macdFast" min="2" max="30" value="12" step="1">
+            </div>
+            <div class="param-group">
+                <label>慢线周期 <span class="value" id="macdSlowVal">26</span></label>
+                <input type="range" id="macdSlow" min="10" max="60" value="26" step="1">
+            </div>
+            <div class="param-group">
+                <label>信号线周期 <span class="value" id="macdSignalVal">9</span></label>
+                <input type="range" id="macdSignal" min="2" max="20" value="9" step="1">
+            </div>
+            <div class="param-actions">
+                <button class="btn btn-primary" onclick="recalculate('macd')">重新计算</button>
+                <button class="btn btn-secondary" onclick="resetParams('macd')">恢复默认</button>
+            </div>
+            <div class="spec-note">
+                <div class="spec-title">📐 课程 SPEC 要点</div>
+                <div class="spec-item">• MACD 柱 = <code>DIF - DEA</code>（不 ×2）</div>
+                <div class="spec-item">• EMA: <code>adjust=False</code>（递归式）</div>
+                <div class="spec-item">• 预热期保留 NaN</div>
+            </div>
+        </div>
+        <div class="chart-area">
+            <div class="chart-card chart-main">
+                <div class="chart-title">收盘价走势（前复权）</div>
+                <div id="macdPriceChart" class="chart-container" style="height:220px;"></div>
+            </div>
+            <div class="chart-card chart-sub">
+                <div class="chart-title">MACD 指标 <span class="badge" style="background:rgba(255,179,0,0.1); color:var(--amber);">柱不×2</span></div>
+                <div id="macdChart" class="chart-container" style="height:240px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BOLL 面板 ===== -->
+    <div class="indicator-content" id="content-boll" style="display:none; width:100%; gap:16px;">
+        <div class="param-panel">
+            <h3>🎛️ 布林带参数</h3>
+            <p class="param-desc">布林带通道。总体标准差 ddof=0。</p>
+            <div class="param-group">
+                <label>窗口周期 N <span class="value" id="bollNVal">20</span></label>
+                <input type="range" id="bollN" min="5" max="60" value="20" step="1">
+            </div>
+            <div class="param-group">
+                <label>标准差倍数 k <span class="value" id="bollKVal">2.0</span></label>
+                <input type="range" id="bollK" min="0.5" max="4" value="2" step="0.1">
+            </div>
+            <div class="param-actions">
+                <button class="btn btn-primary" onclick="recalculate('boll')">重新计算</button>
+                <button class="btn btn-secondary" onclick="resetParams('boll')">恢复默认</button>
+            </div>
+            <div class="spec-note">
+                <div class="spec-title">📐 课程 SPEC 要点</div>
+                <div class="spec-item">• 标准差: <code>ddof=0</code>（总体标准差）</div>
+                <div class="spec-item">• 预热期保留 NaN，不前向填充</div>
+                <div class="spec-item">• 通道: MID ± k × STD</div>
+            </div>
+        </div>
+        <div class="chart-area">
+            <div class="chart-card chart-main" style="flex:2;">
+                <div class="chart-title">布林带通道 <span class="badge" style="background:rgba(255,152,0,0.1); color:var(--orange);">ddof=0</span></div>
+                <div id="bollChart" class="chart-container" style="height:420px;"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===== 底部说明栏 ===== -->
+<div class="footer-bar">
+    <span>💡 拖动滑块调参，点击"重新计算"即时重绘</span>
+    <span>📐 RSI: Wilder α=1/N | MACD: 柱不×2 | BOLL: ddof=0</span>
+    <span>⚠️ 预热期保留 NaN（图中空白段）</span>
+    <span style="margin-left:auto;">Generated by GEMBA_Quant | Week2 Prototype</span>
+</div>
+
+<script>
+// ============================================================
+// 1. 生成模拟数据（模拟 300308.SZ 走势特征）
+// ============================================================
+function generateSampleData(count) {
+    const dates = [];
+    const closes = [];
+    let baseDate = new Date(2025, 5, 30); // 2025-06-30
+    let price = 145.54;
+    // 用确定性随机种子，每次刷新数据一致
+    let seed = 42;
+    function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+
+    for (let i = 0; i < count; i++) {
+        // 跳过周末
+        const d = new Date(baseDate);
+        d.setDate(d.getDate() + i);
+        if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+        if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+        baseDate = d;
+
+        dates.push(d.toISOString().slice(0, 10));
+
+        // 模拟趋势 + 波动
+        const trend = Math.sin(i / 20) * 3;
+        const noise = (rand() - 0.5) * 6;
+        const shock = (i === 30 || i === 80) ? (rand() > 0.5 ? 12 : -10) : 0;
+        price = price + trend * 0.3 + noise + shock * 0.5;
+        price = Math.max(80, Math.min(200, price));
+        closes.push(Number(price.toFixed(2)));
+    }
+    return { dates, closes };
+}
+
+const rawData = generateSampleData(243);
+const { dates, closes } = rawData;
+
+// ============================================================
+// 2. 指标计算引擎
+// ============================================================
+
+// EMA (adjust=false, 递归式)
+function ema(data, alpha) {
+    const result = new Array(data.length).fill(null);
+    if (data.length === 0) return result;
+    // 找第一个非null
+    let firstIdx = data.findIndex(v => v !== null && !isNaN(v));
+    if (firstIdx === -1) return result;
+    result[firstIdx] = data[firstIdx];
+    for (let i = firstIdx + 1; i < data.length; i++) {
+        if (data[i] !== null && !isNaN(data[i])) {
+            result[i] = alpha * data[i] + (1 - alpha) * result[i - 1];
+        } else {
+            result[i] = result[i - 1];
+        }
+    }
+    return result;
+}
+
+// Rolling mean
+function rollingMean(data, N) {
+    const result = new Array(data.length).fill(null);
+    let sum = 0;
+    const queue = [];
+    for (let i = 0; i < data.length; i++) {
+        queue.push(data[i]);
+        sum += data[i];
+        if (queue.length > N) { sum -= queue.shift(); }
+        if (queue.length === N) { result[i] = sum / N; }
+    }
+    return result;
+}
+
+// Rolling std (ddof=0: 总体标准差)
+function rollingStd(data, N, ddof) {
+    const result = new Array(data.length).fill(null);
+    const queue = [];
+    for (let i = 0; i < data.length; i++) {
+        queue.push(data[i]);
+        if (queue.length > N) queue.shift();
+        if (queue.length === N) {
+            const mean = queue.reduce((a, b) => a + b, 0) / N;
+            const variance = queue.reduce((a, b) => a + (b - mean) ** 2, 0) / (N - ddof);
+            result[i] = Math.sqrt(variance);
+        }
+    }
+    return result;
+}
+
+// RSI — Wilder 平滑: alpha = 1/N
+function calcRSI(closes, N) {
+    const gains = new Array(closes.length).fill(null);
+    const losses = new Array(closes.length).fill(null);
+    for (let i = 1; i < closes.length; i++) {
+        const delta = closes[i] - closes[i - 1];
+        gains[i] = Math.max(delta, 0);
+        losses[i] = Math.max(-delta, 0);
+    }
+    // 找第一个非null作为起始
+    const firstValid = 1;
+    // Wilder: alpha = 1/N
+    const alpha = 1 / N;
+    const avgGain = new Array(closes.length).fill(null);
+    const avgLoss = new Array(closes.length).fill(null);
+
+    // 第一个 avgGain/avgLoss = 前 N 个 gain/loss 的简单平均
+    if (closes.length > firstValid + N) {
+        let gSum = 0, lSum = 0;
+        for (let i = firstValid; i <= firstValid + N - 1; i++) {
+            gSum += gains[i] || 0;
+            lSum += losses[i] || 0;
+        }
+        const firstAvgIdx = firstValid + N - 1;
+        avgGain[firstAvgIdx] = gSum / N;
+        avgLoss[firstAvgIdx] = lSum / N;
+        for (let i = firstAvgIdx + 1; i < closes.length; i++) {
+            avgGain[i] = alpha * gains[i] + (1 - alpha) * avgGain[i - 1];
+            avgLoss[i] = alpha * losses[i] + (1 - alpha) * avgLoss[i - 1];
+        }
+    }
+
+    const rsi = new Array(closes.length).fill(null);
+    for (let i = 0; i < closes.length; i++) {
+        if (avgGain[i] === null || avgLoss[i] === null) { rsi[i] = null; continue; }
+        if (avgLoss[i] === 0) { rsi[i] = 100; continue; }
+        if (avgGain[i] === 0) { rsi[i] = 0; continue; }
+        const rs = avgGain[i] / avgLoss[i];
+        rsi[i] = 100 - 100 / (1 + rs);
+    }
+    return rsi;
+}
+
+// MACD — 柱不×2
+function calcMACD(closes, fast, slow, signal) {
+    const alphaFast = 2 / (fast + 1);
+    const alphaSlow = 2 / (slow + 1);
+    const alphaSignal = 2 / (signal + 1);
+
+    const emaFast = ema(closes, alphaFast);
+    const emaSlow = ema(closes, alphaSlow);
+
+    const dif = new Array(closes.length).fill(null);
+    for (let i = 0; i < closes.length; i++) {
+        if (emaFast[i] !== null && emaSlow[i] !== null) {
+            dif[i] = emaFast[i] - emaSlow[i];
+        }
+    }
+
+    // DEA: EMA of DIF (从第一个非null开始)
+    const firstDifIdx = dif.findIndex(v => v !== null);
+    const dea = new Array(closes.length).fill(null);
+    if (firstDifIdx !== -1) {
+        dea[firstDifIdx] = dif[firstDifIdx];
+        for (let i = firstDifIdx + 1; i < closes.length; i++) {
+            if (dif[i] !== null) {
+                dea[i] = alphaSignal * dif[i] + (1 - alphaSignal) * dea[i - 1];
+            } else {
+                dea[i] = dea[i - 1];
+            }
+        }
+    }
+
+    // ★ MACD柱 = DIF - DEA（不×2）
+    const macdHist = new Array(closes.length).fill(null);
+    for (let i = 0; i < closes.length; i++) {
+        if (dif[i] !== null && dea[i] !== null) {
+            macdHist[i] = dif[i] - dea[i];
+        }
+    }
+    return { dif, dea, macdHist };
+}
+
+// Bollinger Bands — ddof=0
+function calcBOLL(closes, N, k) {
+    const mid = rollingMean(closes, N);
+    const std = rollingStd(closes, N, 0); // ddof=0
+    const upper = new Array(closes.length).fill(null);
+    const lower = new Array(closes.length).fill(null);
+    for (let i = 0; i < closes.length; i++) {
+        if (mid[i] !== null && std[i] !== null) {
+            upper[i] = mid[i] + k * std[i];
+            lower[i] = mid[i] - k * std[i];
+        }
+    }
+    return { mid, upper, lower };
+}
+
+// ============================================================
+// 3. ECharts 图表渲染
+// ============================================================
+const colorRed = '#E83E3E';
+const colorGreen = '#2EA837';
+const colorBlue = '#1976D2';
+const colorAmber = '#FFB300';
+const colorPurple = '#8E24AA';
+const colorOrange = '#FF9800';
+
+// 通用 dataZoom
+function getDataZoom() {
+    return [
+        { type: 'inside', start: 0, end: 100 },
+        { type: 'slider', start: 0, end: 100, height: 18, bottom: 0 }
+    ];
+}
+
+// --- 收盘价图 ---
+function renderPriceChart(containerId, title) {
+    const chart = echarts.init(document.getElementById(containerId));
+    chart.setOption({
+        tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+        xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10 } },
+        yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10 } },
+        dataZoom: getDataZoom(),
+        series: [{
+            name: '收盘价',
+            type: 'line',
+            data: closes,
+            smooth: false,
+            symbol: 'none',
+            lineStyle: { color: colorRed, width: 1.5 },
+            areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [
+                { offset: 0, color: 'rgba(232,62,62,0.15)' },
+                { offset: 1, color: 'rgba(232,62,62,0)' }
+            ]}}
+        }],
+        grid: { left: 50, right: 20, top: 20, bottom: 40 }
+    });
+    return chart;
+}
+
+// --- RSI 图 ---
+function renderRSI() {
+    const N = parseInt(document.getElementById('rsiN').value);
+    const overbought = parseInt(document.getElementById('rsiOverbought').value);
+    const oversold = parseInt(document.getElementById('rsiOversold').value);
+
+    const rsiData = calcRSI(closes, N);
+
+    // 价格图
+    const priceChart = echarts.init(document.getElementById('rsiPriceChart'));
+    priceChart.setOption({
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10 } },
+        yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10 } },
+        dataZoom: getDataZoom(),
+        series: [{
+            name: '收盘价', type: 'line', data: closes, symbol: 'none',
+            lineStyle: { color: colorRed, width: 1.5 }
+        }],
+        grid: { left: 50, right: 20, top: 15, bottom: 40 }
+    });
+
+    // RSI 图
+    const rsiChart = echarts.init(document.getElementById('rsiChart'));
+    rsiChart.setOption({
+        tooltip: { trigger: 'axis', formatter: function(params) {
+            let html = params[0].axisValue + '<br/>';
+            params.forEach(p => {
+                if (p.value !== null && !isNaN(p.value)) {
+                    html += p.marker + p.seriesName + ': ' + p.value.toFixed(2) + '<br/>';
+                }
+            });
+            return html;
+        }},
+        xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10 } },
+        yAxis: { type: 'value', min: 0, max: 100, axisLabel: { fontSize: 10 } },
+        dataZoom: getDataZoom(),
+        series: [
+            {
+                name: 'RSI(' + N + ')', type: 'line', data: rsiData, symbol: 'none',
+                lineStyle: { color: colorBlue, width: 2 },
+                markLine: {
+                    symbol: 'none',
+                    silent: true,
+                    lineStyle: { type: 'dashed' },
+                    data: [
+                        { yAxis: overbought, lineStyle: { color: colorRed }, label: { formatter: '超买 ' + overbought, position: 'insideEndTop', fontSize: 10 } },
+                        { yAxis: oversold, lineStyle: { color: colorGreen }, label: { formatter: '超卖 ' + oversold, position: 'insideEndBottom', fontSize: 10 } },
+                        { yAxis: 50, lineStyle: { color: '#ccc' }, label: { show: false } }
+                    ]
+                }
+            }
+        ],
+        grid: { left: 50, right: 20, top: 15, bottom: 40 }
+    });
+}
+
+// --- MACD 图 ---
+function renderMACD() {
+    const fast = parseInt(document.getElementById('macdFast').value);
+    const slow = parseInt(document.getElementById('macdSlow').value);
+    const signal = parseInt(document.getElementById('macdSignal').value);
+
+    const { dif, dea, macdHist } = calcMACD(closes, fast, slow, signal);
+
+    // 价格图
+    const priceChart = echarts.init(document.getElementById('macdPriceChart'));
+    priceChart.setOption({
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10 } },
+        yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10 } },
+        dataZoom: getDataZoom(),
+        series: [{
+            name: '收盘价', type: 'line', data: closes, symbol: 'none',
+            lineStyle: { color: colorRed, width: 1.5 }
+        }],
+        grid: { left: 50, right: 20, top: 15, bottom: 40 }
+    });
+
+    // MACD 图
+    const macdChart = echarts.init(document.getElementById('macdChart'));
+    // 柱状图颜色：正值红，负值绿
+    const histColors = macdHist.map(v => {
+        if (v === null) return colorBlue;
+        return v >= 0 ? colorRed : colorGreen;
+    });
+
+    macdChart.setOption({
+        tooltip: { trigger: 'axis', formatter: function(params) {
+            let html = params[0].axisValue + '<br/>';
+            params.forEach(p => {
+                if (p.value !== null && !isNaN(p.value)) {
+                    html += p.marker + p.seriesName + ': ' + p.value.toFixed(4) + '<br/>';
+                }
+            });
+            return html;
+        }},
+        xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10 } },
+        yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10 } },
+        dataZoom: getDataZoom(),
+        series: [
+            {
+                name: 'MACD柱', type: 'bar', data: macdHist.map((v, i) => ({
+                    value: v, itemStyle: { color: histColors[i] }
+                })),
+                barWidth: '60%'
+            },
+            {
+                name: 'DIF', type: 'line', data: dif, symbol: 'none',
+                lineStyle: { color: colorAmber, width: 1.5 }
+            },
+            {
+                name: 'DEA', type: 'line', data: dea, symbol: 'none',
+                lineStyle: { color: colorPurple, width: 1.5 }
+            }
+        ],
+        grid: { left: 50, right: 20, top: 15, bottom: 40 }
+    });
+}
+
+// --- BOLL 图 ---
+function renderBOLL() {
+    const N = parseInt(document.getElementById('bollN').value);
+    const k = parseFloat(document.getElementById('bollK').value);
+
+    const { mid, upper, lower } = calcBOLL(closes, N, k);
+
+    const bollChart = echarts.init(document.getElementById('bollChart'));
+
+    // 通道填充（上轨和下轨之间）
+    const bandFill = upper.map((u, i) => {
+        if (u !== null && lower[i] !== null) return [u, lower[i]];
+        return null;
+    });
+
+    bollChart.setOption({
+        tooltip: { trigger: 'axis', formatter: function(params) {
+            let html = params[0].axisValue + '<br/>';
+            params.forEach(p => {
+                if (p.value !== null && !isNaN(p.value)) {
+                    let val = Array.isArray(p.value) ? p.value[0].toFixed(2) : p.value.toFixed(2);
+                    html += p.marker + p.seriesName + ': ' + val + '<br/>';
+                }
+            });
+            return html;
+        }},
+        legend: { data: ['收盘价', '上轨', '中轨', '下轨'], top: 0, textStyle: { fontSize: 11 } },
+        xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10 } },
+        yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10 } },
+        dataZoom: getDataZoom(),
+        series: [
+            {
+                name: '上轨', type: 'line', data: upper, symbol: 'none',
+                lineStyle: { color: colorOrange, width: 1, type: 'dashed' },
+                stack: 'boll-band',
+                areaStyle: { color: 'rgba(25,118,210,0.06)' }
+            },
+            {
+                name: '中轨', type: 'line', data: mid, symbol: 'none',
+                lineStyle: { color: colorBlue, width: 1.5 }
+            },
+            {
+                name: '下轨', type: 'line', data: lower, symbol: 'none',
+                lineStyle: { color: colorGreen, width: 1, type: 'dashed' }
+            },
+            {
+                name: '收盘价', type: 'line', data: closes, symbol: 'none',
+                lineStyle: { color: colorRed, width: 2 },
+                z: 10
+            }
+        ],
+        grid: { left: 50, right: 20, top: 35, bottom: 40 }
+    });
+}
+
+// ============================================================
+// 4. 交互逻辑
+// ============================================================
+
+// Tab 切换
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.indicator-content').forEach(c => c.style.display = 'none');
+        this.classList.add('active');
+        const tabId = this.dataset.tab;
+        const content = document.getElementById('content-' + tabId);
+        content.style.display = 'flex';
+        // 延迟渲染确保容器可见
+        setTimeout(() => {
+            if (tabId === 'rsi') renderRSI();
+            else if (tabId === 'macd') renderMACD();
+            else if (tabId === 'boll') renderBOLL();
+        }, 50);
+    });
+});
+
+// 参数滑块实时更新显示
+function bindSlider(sliderId, displayId) {
+    const slider = document.getElementById(sliderId);
+    const display = document.getElementById(displayId);
+    slider.addEventListener('input', function() {
+        display.textContent = parseFloat(this.value).toFixed(this.step.includes('.') ? 1 : 0);
+    });
+}
+bindSlider('rsiN', 'rsiNVal');
+bindSlider('rsiOverbought', 'rsiOverboughtVal');
+bindSlider('rsiOversold', 'rsiOversoldVal');
+bindSlider('macdFast', 'macdFastVal');
+bindSlider('macdSlow', 'macdSlowVal');
+bindSlider('macdSignal', 'macdSignalVal');
+bindSlider('bollN', 'bollNVal');
+bindSlider('bollK', 'bollKVal');
+
+// 重新计算
+function recalculate(type) {
+    if (type === 'rsi') renderRSI();
+    else if (type === 'macd') renderMACD();
+    else if (type === 'boll') renderBOLL();
+}
+
+// 恢复默认
+const defaults = {
+    rsi: { rsiN: 14, rsiOverbought: 70, rsiOversold: 30 },
+    macd: { macdFast: 12, macdSlow: 26, macdSignal: 9 },
+    boll: { bollN: 20, bollK: 2 }
+};
+function resetParams(type) {
+    const d = defaults[type];
+    for (const [id, val] of Object.entries(d)) {
+        const slider = document.getElementById(id);
+        const display = document.getElementById(id + 'Val');
+        slider.value = val;
+        display.textContent = parseFloat(val).toFixed(slider.step.includes('.') ? 1 : 0);
+    }
+    recalculate(type);
+}
+
+// 窗口缩放重绘
+window.addEventListener('resize', function() {
+    document.querySelectorAll('[_echarts_instance_]').forEach(el => {
+        echarts.getInstanceByDom(el)?.resize();
+    });
+});
+
+// 初始渲染
+window.addEventListener('load', function() {
+    renderRSI();
+});
+</script>
+
+</body>
+</html>
