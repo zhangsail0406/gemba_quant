@@ -171,7 +171,7 @@ def calc_boll(close, n=20, k=2.0):
 
 ---
 
-## 四、Week 2 — 双均线策略回测
+## 四、Week 3 — 双均线策略回测
 
 ### 4.1 任务内容
 
@@ -181,7 +181,7 @@ def calc_boll(close, n=20, k=2.0):
 
 | 项目 | 说明 |
 |------|------|
-| 数据源 | `data/week2_stock_data.csv` |
+| 数据源 | `data/week3_stock_data.csv` |
 | 标的 | 300308.SZ 中际旭创 |
 | 复权方式 | 后复权（hfq）— 字段 `close_adj` |
 | 日期范围 | 2025-06-30 ~ 2026-06-30 |
@@ -254,11 +254,11 @@ df.loc[death_cross, 'signal'] = -1
 
 | 文件 | 路径 | 说明 |
 |------|------|------|
-| Notebook | `notebook/Week2_DualMA_Strategy.ipynb` | 16 cell 完整回测代码 + 输出 |
-| 策略图表 | `html/week2_dualma_chart.png` | close_adj + MA5 + MA15 + 买卖信号 |
-| 资金曲线 | `html/week2_dualma_equity.png` | 权益曲线 + 回撤图 |
+| Notebook | `notebook/Week3_DualMA_Strategy.ipynb` | 16 cell 完整回测代码 + 输出 |
+| 策略图表 | `html/week3_dualma_chart.png` | close_adj + MA5 + MA15 + 买卖信号 |
+| 资金曲线 | `html/week3_dualma_equity.png` | 权益曲线 + 回撤图 |
 | 交易明细 | `data/trade_log.csv` | 13 笔交易完整记录 |
-| 可视化页面 | `html/Week2_DualMA_Strategy.html` | 绩效卡片 + 图表 + 交易明细表 |
+| 可视化页面 | `html/Week3_DualMA_Strategy.html` | 绩效卡片 + 图表 + 交易明细表 |
 
 ---
 
@@ -303,22 +303,22 @@ findfont: Failed to find font weight bold, now using 400.
 |------|------|------|
 | `data/300308.SZ_qfq_daily_20250630_20260630.csv` | ~15 KB | Week1 原始数据（前复权，243 条） |
 | `data/300308.SZ_with_indicators.csv` | ~25 KB | Week2 带指标数据（RSI/MACD/BOLL 列） |
-| `data/week2_stock_data.csv` | ~13 KB | Week2 双均线策略数据（后复权，243 条） |
-| `data/trade_log.csv` | ~1 KB | Week2 双均线策略交易明细（13 笔） |
+| `data/week3_stock_data.csv` | ~13 KB | Week3 双均线策略数据（后复权，243 条） |
+| `data/trade_log.csv` | ~1 KB | Week3 双均线策略交易明细（13 笔） |
 
 ### Notebook
 | 文件 | 说明 |
 |------|------|
 | `notebook/Week1_Task1_Quant_Trading.ipynb` | Week1 数据获取与可视化 |
 | `notebook/Week2_Task2_Technical_Indicators.ipynb` | Week2 技术指标计算与可视化（25 个 cell） |
-| `notebook/Week2_DualMA_Strategy.ipynb` | Week2 双均线策略回测（16 个 cell，含输出） |
+| `notebook/Week3_DualMA_Strategy.ipynb` | Week3 双均线策略回测（16 个 cell，含输出） |
 
 ### HTML 可视化
 | 文件 | 说明 |
 |------|------|
 | `html/300308.SZ_visualization.html` | Week1 收盘价可视化（含统计卡片） |
 | `html/Week2_Technical_Indicators.html` | Week2 交互式技术指标工具（数据内置） |
-| `html/Week2_DualMA_Strategy.html` | Week2 双均线策略回测结果展示 |
+| `html/Week3_DualMA_Strategy.html` | Week3 双均线策略回测结果展示 |
 | `html/Week2_UI_Mockup.html` | Week2 设计阶段原型（保留参考） |
 
 ### 图表 PNG
@@ -329,8 +329,8 @@ findfont: Failed to find font weight bold, now using 400.
 | `html/week2_macd_chart.png` | MACD(12,26,9) 图表 |
 | `html/week2_boll_chart.png` | 布林带(20,2) 图表 |
 | `html/week2_rsi_comparison.png` | RSI 三周期对比图 |
-| `html/week2_dualma_chart.png` | 双均线策略图表（close_adj + MA5/MA15 + 买卖信号） |
-| `html/week2_dualma_equity.png` | 双均线策略资金曲线 + 回撤图 |
+| `html/week3_dualma_chart.png` | 双均线策略图表（close_adj + MA5/MA15 + 买卖信号） |
+| `html/week3_dualma_equity.png` | 双均线策略资金曲线 + 回撤图 |
 
 ### 报告与设计
 | 文件 | 说明 |
