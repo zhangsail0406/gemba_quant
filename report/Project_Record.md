@@ -171,7 +171,98 @@ def calc_boll(close, n=20, k=2.0):
 
 ---
 
-## 四、遇到的问题与解决方案
+## 四、Week 2 — 双均线策略回测
+
+### 4.1 任务内容
+
+基于 Spec 要求，使用 Python（pandas / matplotlib）完成完整的双均线量化策略回测。以中际旭创（300308.SZ）后复权日线数据为标的，计算 MA5/MA15 均线，生成金叉买入/死叉卖出信号，执行含交易成本的回测，输出绩效指标和资金曲线。
+
+### 4.2 数据说明
+
+| 项目 | 说明 |
+|------|------|
+| 数据源 | `data/week2_stock_data.csv` |
+| 标的 | 300308.SZ 中际旭创 |
+| 复权方式 | 后复权（hfq）— 字段 `close_adj` |
+| 日期范围 | 2025-06-30 ~ 2026-06-30 |
+| 记录数 | 243 条 |
+| 字段 | date, open, high, low, close_adj, volume |
+
+**数据诊断结果**：无重复日期、无 close_adj ≤ 0、无跳空 > 20%、无 NaN。
+
+### 4.3 策略逻辑
+
+**均线计算**：
+```python
+df['MA5']  = df['close_adj'].rolling(5).mean()
+df['MA15'] = df['close_adj'].rolling(15).mean()
+```
+
+**信号生成（无未来函数）**：
+```python
+# 金叉：T-2 日 MA5 <= MA15，且 T-1 日 MA5 > MA15 → T 日开盘买入
+golden_cross = (df['MA5'].shift(2) <= df['MA15'].shift(2)) & (df['MA5'].shift(1) > df['MA15'].shift(1))
+df.loc[golden_cross, 'signal'] = 1
+
+# 死叉：T-2 日 MA5 >= MA15，且 T-1 日 MA5 < MA15 → T 日开盘卖出
+death_cross = (df['MA5'].shift(2) >= df['MA15'].shift(2)) & (df['MA5'].shift(1) < df['MA15'].shift(1))
+df.loc[death_cross, 'signal'] = -1
+```
+
+**关键点**：`shift(1)` 和 `shift(2)` 确保信号仅基于 T-1 及以前数据，T 日开盘价执行，无未来函数。
+
+### 4.4 回测设定
+
+| 参数 | 值 |
+|------|------|
+| 初始资金 | 1,000,000 元 |
+| 仓位 | 全仓进出，无杠杆 |
+| 佣金费率 | 0.03%（买卖双向） |
+| 印花税率 | 0.1%（仅卖出） |
+| 滑点费率 | 0.1% |
+| 无风险利率 | 2%（年化，用于夏普比率） |
+| 成交价格 | T 日开盘价 open |
+| 买入滑点 | `fill_price = open * (1 + 0.001)` |
+| 卖出滑点 | `fill_price = open * (1 - 0.001)` |
+
+### 4.5 绩效指标
+
+| 指标 | 数值 |
+|------|------|
+| 初始资金 | 1,000,000 元 |
+| 最终权益 | 1,727,284.46 元 |
+| 累计收益率 | 72.73% |
+| 年化收益率 | 76.26% |
+| 最大回撤 | -27.42% |
+| 夏普比率 | 1.4956 |
+| 交易天数 | 243 天 |
+| 交易次数 | 13 次（7 买 + 6 卖） |
+
+**交易成本汇总**：佣金 4,329.93 + 印花税 6,726.04 + 滑点 14,432.10 = **25,488.07 元**
+
+### 4.6 合规验证
+
+| 检查项 | 状态 | 说明 |
+|--------|------|------|
+| 无未来函数 | ✓ | 信号基于 shift(1)/shift(2)，仅用 T-1 及以前数据 |
+| 后复权价格 | ✓ | 均线计算使用 close_adj 列 |
+| 交易成本 | ✓ | 佣金 0.03% + 印花税 0.1% + 滑点 0.1% |
+| 成交价格 | ✓ | 买入/卖出均使用 T 日开盘价 open |
+| 无杠杆 | ✓ | 全仓进出，最大持仓权益 1,879,358 元 |
+
+### 4.7 输出文件
+
+| 文件 | 路径 | 说明 |
+|------|------|------|
+| Notebook | `notebook/Week2_DualMA_Strategy.ipynb` | 16 cell 完整回测代码 + 输出 |
+| 策略图表 | `html/week2_dualma_chart.png` | close_adj + MA5 + MA15 + 买卖信号 |
+| 资金曲线 | `html/week2_dualma_equity.png` | 权益曲线 + 回撤图 |
+| 交易明细 | `data/trade_log.csv` | 13 笔交易完整记录 |
+| 可视化页面 | `html/Week2_DualMA_Strategy.html` | 绩效卡片 + 图表 + 交易明细表 |
+
+---
+
+## 五、遇到的问题与解决方案
 
 ### 4.1 问题：画图 cell 出现警告
 
@@ -205,25 +296,29 @@ findfont: Failed to find font weight bold, now using 400.
 
 ---
 
-## 五、文件清单
+## 六、文件清单
 
 ### 数据文件
 | 文件 | 大小 | 说明 |
 |------|------|------|
 | `data/300308.SZ_qfq_daily_20250630_20260630.csv` | ~15 KB | Week1 原始数据（前复权，243 条） |
 | `data/300308.SZ_with_indicators.csv` | ~25 KB | Week2 带指标数据（RSI/MACD/BOLL 列） |
+| `data/week2_stock_data.csv` | ~13 KB | Week2 双均线策略数据（后复权，243 条） |
+| `data/trade_log.csv` | ~1 KB | Week2 双均线策略交易明细（13 笔） |
 
 ### Notebook
 | 文件 | 说明 |
 |------|------|
 | `notebook/Week1_Task1_Quant_Trading.ipynb` | Week1 数据获取与可视化 |
 | `notebook/Week2_Task2_Technical_Indicators.ipynb` | Week2 技术指标计算与可视化（25 个 cell） |
+| `notebook/Week2_DualMA_Strategy.ipynb` | Week2 双均线策略回测（16 个 cell，含输出） |
 
 ### HTML 可视化
 | 文件 | 说明 |
 |------|------|
 | `html/300308.SZ_visualization.html` | Week1 收盘价可视化（含统计卡片） |
 | `html/Week2_Technical_Indicators.html` | Week2 交互式技术指标工具（数据内置） |
+| `html/Week2_DualMA_Strategy.html` | Week2 双均线策略回测结果展示 |
 | `html/Week2_UI_Mockup.html` | Week2 设计阶段原型（保留参考） |
 
 ### 图表 PNG
@@ -234,6 +329,8 @@ findfont: Failed to find font weight bold, now using 400.
 | `html/week2_macd_chart.png` | MACD(12,26,9) 图表 |
 | `html/week2_boll_chart.png` | 布林带(20,2) 图表 |
 | `html/week2_rsi_comparison.png` | RSI 三周期对比图 |
+| `html/week2_dualma_chart.png` | 双均线策略图表（close_adj + MA5/MA15 + 买卖信号） |
+| `html/week2_dualma_equity.png` | 双均线策略资金曲线 + 回撤图 |
 
 ### 报告与设计
 | 文件 | 说明 |
@@ -243,17 +340,22 @@ findfont: Failed to find font weight bold, now using 400.
 
 ---
 
-## 六、技术要点总结
+## 七、技术要点总结
 
 | 主题 | 要点 |
 |------|------|
 | 数据获取 | Tushare `pro_bar(adj='qfq', freq='D')` 前复权日线 |
+| 数据获取（后复权） | Tushare `pro_bar(adj='hfq', freq='D')` 后复权日线，用于双均线策略 |
 | 缺失值 | `dropna()` 删除，**不填 0、不 ffill** |
 | RSI | `ewm(alpha=1/N, adjust=False)` Wilder 平滑，除零保护 RSI=100 |
 | MACD | `DIF - DEA`（不×2），EMA `adjust=False` 递归式 |
 | 布林带 | `rolling(N).std(ddof=0)` 总体标准差，除以 N |
 | 预热期 | 保留 NaN，图表中体现为空白段 |
+| 双均线信号 | `shift(1)`/`shift(2)` 确保无未来函数，T 日开盘价执行 |
+| 回测成本 | 佣金 0.03% + 印花税 0.1%（仅卖出）+ 滑点 0.1% |
+| 夏普比率 | `(daily_mean - rf_daily) / daily_std * sqrt(252)`，无风险利率 2% |
 | 可视化 | Matplotlib + ECharts，红涨绿跌，相对路径兼容 GitHub |
 | 跨域 | HTML 内嵌 JSON 数据，避免 `file://` fetch 跨域限制 |
 | 字体 | SimHei 无 Bold 变体，用 `axes.titleweight='normal'` 避免警告 |
 | 布局 | `subplots_adjust()` 替代 `tight_layout()` + `gridspec_kw` 组合 |
+| Notebook 生成 | `nbformat.v4` 库生成规范 JSON，`exec()` 共享命名空间执行注入输出 |

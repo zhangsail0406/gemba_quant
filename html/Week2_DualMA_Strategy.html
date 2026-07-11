@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>双均线策略回测（MA5/MA15）— 中际旭创</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa; padding: 20px;
+        }
+        .container {
+            max-width: 1200px; margin: 0 auto; background: white;
+            padding: 40px; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        }
+        h1 {
+            color: #1a1a1a; text-align: center; font-size: 24px;
+            border-bottom: 3px solid #667eea; padding-bottom: 14px; margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center; color: #888; font-size: 14px; margin-bottom: 32px;
+        }
+        .metrics {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px; margin-bottom: 36px;
+        }
+        .metric {
+            background: #f8f9ff; border-radius: 10px; padding: 20px;
+            text-align: center; border-top: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+        .metric:hover { transform: translateY(-2px); }
+        .metric.positive { border-top-color: #e74c3c; }
+        .metric.negative { border-top-color: #27ae60; }
+        .metric.neutral { border-top-color: #3498db; }
+        .metric .label { font-size: 12px; color: #888; margin-bottom: 6px; }
+        .metric .value { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+        .metric.positive .value { color: #e74c3c; }
+        .metric.negative .value { color: #27ae60; }
+
+        .section { margin-top: 32px; }
+        .section h2 {
+            font-size: 18px; color: #333; margin-bottom: 16px;
+            padding-left: 12px; border-left: 4px solid #667eea;
+        }
+
+        .chart-box {
+            text-align: center; margin-bottom: 28px;
+        }
+        .chart-box img {
+            max-width: 100%; height: auto; border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%; border-collapse: collapse; font-size: 13px;
+            margin-top: 12px;
+        }
+        th, td {
+            padding: 8px 12px; text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9ff; color: #555; font-weight: 600;
+        }
+        tr:hover { background: #f8f9ff; }
+        .buy { color: #e74c3c; font-weight: 600; }
+        .sell { color: #27ae60; font-weight: 600; }
+
+        .info-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px; margin-top: 16px;
+        }
+        .info-card {
+            background: #f8f9ff; border-radius: 8px; padding: 16px 20px;
+        }
+        .info-card h3 { font-size: 14px; color: #667eea; margin-bottom: 10px; }
+        .info-card ul { list-style: none; font-size: 13px; color: #555; line-height: 1.8; }
+        .info-card li::before { content: "·"; color: #667eea; margin-right: 6px; font-weight: bold; }
+
+        .compliance {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;
+        }
+        .badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #e8f5e9; color: #2e7d32; font-size: 12px;
+            padding: 6px 14px; border-radius: 20px;
+        }
+        .badge::before { content: "✓"; font-weight: bold; }
+
+        footer {
+            margin-top: 40px; text-align: center; font-size: 12px; color: #aaa;
+            padding-top: 20px; border-top: 1px solid #eee;
+        }
+        a.back {
+            display: inline-block; margin-bottom: 20px; color: #667eea;
+            text-decoration: none; font-size: 14px;
+        }
+        a.back:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a class="back" href="../index.html">← 返回首页</a>
+    <h1>双均线策略回测（MA5/MA15）</h1>
+    <p class="subtitle">中际旭创（300308.SZ）后复权日线 · 2025-06-30 ~ 2026-06-30 · 全仓进出 · 含交易成本</p>
+
+    <div class="metrics">
+        <div class="metric positive">
+            <div class="label">累计收益率</div>
+            <div class="value">+72.73%</div>
+        </div>
+        <div class="metric positive">
+            <div class="label">年化收益率</div>
+            <div class="value">+76.26%</div>
+        </div>
+        <div class="metric negative">
+            <div class="label">最大回撤</div>
+            <div class="value">-27.42%</div>
+        </div>
+        <div class="metric neutral">
+            <div class="label">夏普比率</div>
+            <div class="value">1.4956</div>
+        </div>
+        <div class="metric neutral">
+            <div class="label">交易次数</div>
+            <div class="value">13 次</div>
+        </div>
+        <div class="metric neutral">
+            <div class="label">最终权益</div>
+            <div class="value">¥1,727,284</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>策略图表 — close_adj + MA5 + MA15 + 买卖信号</h2>
+        <div class="chart-box">
+            <img src="week2_dualma_chart.png" alt="双均线策略图表">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>资金曲线与回撤</h2>
+        <div class="chart-box">
+            <img src="week2_dualma_equity.png" alt="资金曲线与回撤图">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>交易明细</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>日期</th><th>操作</th><th>开盘价</th><th>成交价</th>
+                    <th>股数</th><th>成交金额</th><th>佣金</th><th>印花税</th>
+                    <th>滑点成本</th><th>剩余现金</th><th>信号原因</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>2025-10-23</td><td class="buy">买入</td><td>2909.41</td><td>2912.32</td><td>343</td><td>999,225</td><td>299.68</td><td>0</td><td>997.93</td><td>774.76</td><td>MA5金叉MA15</td></tr>
+                <tr><td>2025-11-12</td><td class="sell">卖出</td><td>3031.77</td><td>3028.74</td><td>343</td><td>1,038,857</td><td>311.66</td><td>1,038.86</td><td>1,039.90</td><td>1,038,281</td><td>MA5死叉MA15</td></tr>
+                <tr><td>2025-11-27</td><td class="buy">买入</td><td>3542.11</td><td>3545.65</td><td>292</td><td>1,035,641</td><td>310.60</td><td>0</td><td>1,034.30</td><td>2,640.45</td><td>MA5金叉MA15</td></tr>
+                <tr><td>2026-01-09</td><td class="sell">卖出</td><td>3798.96</td><td>3795.16</td><td>292</td><td>1,108,187</td><td>332.46</td><td>1,108.19</td><td>1,109.30</td><td>1,109,387</td><td>MA5死叉MA15</td></tr>
+                <tr><td>2026-01-29</td><td class="buy">买入</td><td>4201.72</td><td>4205.92</td><td>263</td><td>1,106,489</td><td>331.85</td><td>0</td><td>1,105.05</td><td>2,897.57</td><td>MA5金叉MA15</td></tr>
+                <tr><td>2026-02-05</td><td class="sell">卖出</td><td>3700.48</td><td>3696.78</td><td>263</td><td>972,253</td><td>291.68</td><td>972.25</td><td>973.23</td><td>973,887</td><td>MA5死叉MA15</td></tr>
+                <tr><td>2026-03-03</td><td class="buy">买入</td><td>3765.05</td><td>3768.82</td><td>258</td><td>972,646</td><td>291.71</td><td>0</td><td>971.38</td><td>1,240.66</td><td>MA5金叉MA15</td></tr>
+                <tr><td>2026-03-10</td><td class="sell">卖出</td><td>3561.89</td><td>3558.33</td><td>258</td><td>918,049</td><td>275.41</td><td>918.05</td><td>918.97</td><td>918,096</td><td>MA5死叉MA15</td></tr>
+                <tr><td>2026-03-19</td><td class="buy">买入</td><td>3825.74</td><td>3829.57</td><td>239</td><td>915,541</td><td>274.58</td><td>0</td><td>914.35</td><td>2,555.06</td><td>MA5金叉MA15</td></tr>
+                <tr><td>2026-04-07</td><td class="sell">卖出</td><td>4010.43</td><td>4006.42</td><td>239</td><td>957,534</td><td>287.26</td><td>957.53</td><td>958.49</td><td>958,845</td><td>MA5死叉MA15</td></tr>
+                <tr><td>2026-04-08</td><td class="buy">买入</td><td>4310.75</td><td>4315.06</td><td>222</td><td>958,231</td><td>287.38</td><td>0</td><td>956.99</td><td>613.68</td><td>MA5金叉MA15</td></tr>
+                <tr><td>2026-06-12</td><td class="sell">卖出</td><td>7805.81</td><td>7798.00</td><td>222</td><td>1,731,157</td><td>519.35</td><td>1,731.16</td><td>1,732.89</td><td>1,729,520</td><td>MA5死叉MA15</td></tr>
+                <tr><td>2026-06-18</td><td class="buy">买入</td><td>8386.95</td><td>8395.34</td><td>205</td><td>1,721,560</td><td>516.31</td><td>0</td><td>1,719.32</td><td>7,959.71</td><td>MA5金叉MA15</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>策略设定</h2>
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>信号逻辑</h3>
+                <ul>
+                    <li>MA5 = close_adj.rolling(5).mean()</li>
+                    <li>MA15 = close_adj.rolling(15).mean()</li>
+                    <li>金叉买入：T-2 MA5 ≤ MA15，T-1 MA5 > MA15</li>
+                    <li>死叉卖出：T-2 MA5 ≥ MA15，T-1 MA5 < MA15</li>
+                    <li>信号基于 T-1 数据，T 日开盘执行</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>回测参数</h3>
+                <ul>
+                    <li>初始资金：1,000,000 元</li>
+                    <li>全仓进出，无杠杆</li>
+                    <li>佣金费率：0.03%</li>
+                    <li>印花税率：0.1%（仅卖出）</li>
+                    <li>滑点费率：0.1%</li>
+                    <li>无风险利率：2%（年化）</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>交易成本汇总</h3>
+                <ul>
+                    <li>佣金总额：4,329.93 元</li>
+                    <li>印花税总额：6,726.04 元</li>
+                    <li>滑点成本：14,432.10 元</li>
+                    <li>交易成本合计：25,488.07 元</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>合规验证</h2>
+        <div class="compliance">
+            <span class="badge">无未来函数（shift(1)/shift(2)）</span>
+            <span class="badge">后复权价格 close_adj</span>
+            <span class="badge">佣金 0.03%</span>
+            <span class="badge">印花税 0.1%（仅卖出）</span>
+            <span class="badge">滑点 0.1%</span>
+            <span class="badge">T 日开盘价执行</span>
+            <span class="badge">全仓无杠杆</span>
+        </div>
+    </div>
+
+    <footer>
+        Generated by GEMBA_Quant | 双均线策略 MA5/MA15 | 2026-07-11
+    </footer>
+</div>
+</body>
+</html>
